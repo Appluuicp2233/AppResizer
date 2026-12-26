@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">画面密度調整ツール</string>
-    <string name="app_version">2.0.5</string>
+    <string name="app_version">2.0.7</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
-    <string name="app_update_date">2026 年 11 月 9 日</string>
+    <string name="app_update_date">2026 年 12 月 26 日</string>
     <string name="app_copyright">AllToolBox オープンソースプロジェクト (MIT License)</string>
 
     <string name="agree">同意</string>
@@ -21,7 +21,7 @@
     <string name="minus">-</string>
     <string name="plus">+</string>
 
-    <string name="agreement_body">画面密度調整ツールへようこそ。ご利用の前に、以下の条項をよくお読みください。\n\n一、オープンソースライセンス\n本アプリは MIT ライセンスに基づき公開される自由なオープンソースソフトウェアです。原本の著作権表示と本ライセンス表示をすべての複製に含めることを条件に、本ソフトウェアの複製の使用・複製・修正・結合・公開・配布・再ライセンスを自由に行えます。本ソフトウェアは「現状のまま」提供され、明示または黙示の保証を一切行いません。\n\n二、機能説明\n本アプリはシステムレベルで、個々のアプリに対して表示密度（DPI）と解像度を個別に設定します。設定は Xposed / EdXposed / LSPosed フレームワークのインジェクション機構によって反映され、選択した対象アプリにのみ作用し、システム全体の表示には影響せず、システム全体の密度も変更しません。\n\n三、利用条件\n1. Xposed / EdXposed / LSPosed フレームワークで本モジュールを有効にし、端末を再起動する必要があります。\n2. 一部の機能（設定ファイルの権限調整、対象アプリのプロセス終了、root インターフェースによる全アプリリスト取得）には root 権限が必要です。\n3. 法令や他人の権利を侵害する用途で本アプリを使用しないでください。本アプリの使用によって生じた一切の結果は利用者が責任を負います。\n\n四、プライバシーの約束\n本アプリはネットワーク権限を一切申請せず、個人情報を収集・アップロード・共有しません。すべての設定は端末内の SharedPreferences にのみ保存され、アンインストール後には設定も消去されます。\n\n五、フィードバックとサポート\n問題が発生した場合は、「について」ページの連絡先から開発者にご連絡ください。\n\n所属: AllToolBox\nライセンス: MIT License\n更新日: 2026 年 11 月 9 日</string>
+    <string name="agreement_body">画面密度調整ツールへようこそ。ご利用の前に、以下の条項をよくお読みください。\n\n一、オープンソースライセンス\n本アプリは MIT ライセンスに基づき公開される自由なオープンソースソフトウェアです。原本の著作権表示と本ライセンス表示をすべての複製に含めることを条件に、本ソフトウェアの複製の使用・複製・修正・結合・公開・配布・再ライセンスを自由に行えます。本ソフトウェアは「現状のまま」提供され、明示または黙示の保証を一切行いません。\n\n二、機能説明\n本アプリはシステムレベルで、個々のアプリに対して表示密度（DPI）と解像度を個別に設定します。設定は Xposed / EdXposed / LSPosed フレームワークのインジェクション機構によって反映され、選択した対象アプリにのみ作用し、システム全体の表示には影響せず、システム全体の密度も変更しません。\n\n三、利用条件\n1. Xposed / EdXposed / LSPosed フレームワークで本モジュールを有効にし、端末を再起動する必要があります。\n2. 一部の機能（設定ファイルの権限調整、対象アプリのプロセス終了、root インターフェースによる全アプリリスト取得）には root 権限が必要です。\n3. 法令や他人の権利を侵害する用途で本アプリを使用しないでください。本アプリの使用によって生じた一切の結果は利用者が責任を負います。\n\n四、プライバシーの約束\n本アプリはネットワーク権限を一切申請せず、個人情報を収集・アップロード・共有しません。すべての設定は端末内の SharedPreferences にのみ保存され、アンインストール後には設定も消去されます。\n\n五、フィードバックとサポート\n問題が発生した場合は、「について」ページの連絡先から開発者にご連絡ください。\n\n所属: AllToolBox\nライセンス: MIT License\n更新日: 2026 年 12 月 26 日</string>
 
     <string name="title_wizard">ガイド</string>
     <string name="title_settings">設定</string>
@@ -166,4 +166,43 @@
 
     <string name="framework_none">検出されません</string>
     <string name="xposed_description">個々のアプリの表示密度と解像度を調整します</string>
+
+    <string name="settings_export_title">設定をエクスポート</string>
+    <string name="settings_export_desc">すべてのアプリ設定と全体設定を JSON バックアップファイルに書き出します</string>
+    <string name="settings_import_title">設定をインポート</string>
+    <string name="settings_import_desc">JSON バックアップファイルから設定を復元します。同じアプリの既存設定は上書きされます</string>
+    <string name="export_success">%1$d 件のアプリ設定をエクスポートしました</string>
+    <string name="export_empty">エクスポートできる設定がありません</string>
+    <string name="export_failed">エクスポートに失敗しました</string>
+    <string name="import_confirm_title">設定をインポート</string>
+    <string name="import_confirm_body">%1$d 件のアプリ設定が見つかりました。インポートすると同じアプリの既存設定と全体設定が上書きされ、その他のアプリは変更されません。続行しますか？</string>
+    <string name="import_done">%1$d 件のアプリ設定をインポートしました</string>
+    <string name="import_failed">インポートに失敗しました: ファイル形式が無効です</string>
+    <string name="import_read_failed">インポートに失敗しました: 選択したファイルを読み込めません</string>
+    <string name="import_empty">バックアップファイルにインポートできる設定がありません</string>
+
+    <string name="progress_check_framework">フレームワークを確認中</string>
+    <string name="progress_check_root">root 権限を確認中</string>
+    <string name="progress_check_xposed">Xposed 環境を確認中</string>
+    <string name="progress_start_service">システムサービスを起動中</string>
+    <string name="progress_read_packages">インストール済みアプリを読み込み中</string>
+    <string name="progress_read_packages_root">root で全アプリ一覧を読み込み中</string>
+    <string name="progress_parse_packages">アプリ情報を読み込み中 %1$d/%2$d</string>
+    <string name="progress_sort_apps">アプリ一覧を並べ替え中</string>
+    <string name="progress_prepare_ui">画面を準備中</string>
+    <string name="progress_saving_config">設定を保存中</string>
+    <string name="progress_clearing_config">アプリ設定を削除中</string>
+    <string name="progress_write_prefs">設定ファイルを書き込み中</string>
+    <string name="progress_kill_target">対象アプリのプロセスを終了中</string>
+    <string name="progress_done">完了しました</string>
+    <string name="progress_preparing">準備中</string>
+    <string name="progress_overall">全体の進捗</string>
+    <string name="preview_mode_enter">プレビュー</string>
+    <string name="preview_mode_on">プレビューモードです。実際には適用されません</string>
+    <string name="preview_suffix">（プレビュー）</string>
+    <string name="export_target_saf">システムのファイル選択（名前を付けて保存）</string>
+    <string name="export_target_dir">アプリ専用フォルダ（MT マネージャーで参照可）</string>
+    <string name="export_saved_to">書き出し先：%1$s</string>
+    
+    <string name="progress_get_root">root 権限を取得中</string>
 </resources>

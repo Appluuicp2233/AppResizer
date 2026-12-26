@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Density Adjuster</string>
-    <string name="app_version">2.0.5</string>
+    <string name="app_version">2.0.7</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
-    <string name="app_update_date">Nov 9, 2026</string>
+    <string name="app_update_date">Dec 26, 2026</string>
     <string name="app_copyright">AllToolBox Open Source Project (MIT License)</string>
 
     <string name="agree">Agree</string>
@@ -21,7 +21,7 @@
     <string name="minus">-</string>
     <string name="plus">+</string>
 
-    <string name="agreement_body">Welcome to Screen Density Adjuster. Please read the following terms carefully before using the app.\n\n1. Open Source License\nThis application is free open-source software released under the MIT License. You may freely use, copy, modify, merge, publish, distribute, and sublicense copies of the software, provided that the original copyright notice and this license notice are included in all copies. The software is provided \\"as is\\", without any express or implied warranty.\n\n2. Description\nThis app independently configures the display density (DPI) and resolution for individual applications at the system level. The configuration takes effect through the injection mechanism of the Xposed / EdXposed / LSPosed framework. It only affects the target application you select, does not change the overall system display, and does not modify the global system density.\n\n3. Conditions of Use\n1. You must enable this module in the Xposed / EdXposed / LSPosed framework and restart your device for it to take effect.\n2. Some functions (such as adjusting configuration file permissions, terminating the target app process, and obtaining the full app list through the root interface) require root access.\n3. Do not use this app for any purpose that violates laws or regulations or infringes on the rights of others. All consequences arising from the use of this app are borne by the user.\n\n4. Privacy Commitment\nThis app requests no internet permission. It does not collect, upload, or share your personal information. All configurations are stored only in the SharedPreferences on your local device and are cleared when the app is uninstalled.\n\n5. Feedback and Support\nIf you encounter any problems, you can contact the developer through the contact information on the About page.\n\nOwner: AllToolBox\nLicense: MIT License\nUpdated: Nov 9, 2026</string>
+    <string name="agreement_body">Welcome to Screen Density Adjuster. Please read the following terms carefully before using the app.\n\n1. Open Source License\nThis application is free open-source software released under the MIT License. You may freely use, copy, modify, merge, publish, distribute, and sublicense copies of the software, provided that the original copyright notice and this license notice are included in all copies. The software is provided \\"as is\\", without any express or implied warranty.\n\n2. Description\nThis app independently configures the display density (DPI) and resolution for individual applications at the system level. The configuration takes effect through the injection mechanism of the Xposed / EdXposed / LSPosed framework. It only affects the target application you select, does not change the overall system display, and does not modify the global system density.\n\n3. Conditions of Use\n1. You must enable this module in the Xposed / EdXposed / LSPosed framework and restart your device for it to take effect.\n2. Some functions (such as adjusting configuration file permissions, terminating the target app process, and obtaining the full app list through the root interface) require root access.\n3. Do not use this app for any purpose that violates laws or regulations or infringes on the rights of others. All consequences arising from the use of this app are borne by the user.\n\n4. Privacy Commitment\nThis app requests no internet permission. It does not collect, upload, or share your personal information. All configurations are stored only in the SharedPreferences on your local device and are cleared when the app is uninstalled.\n\n5. Feedback and Support\nIf you encounter any problems, you can contact the developer through the contact information on the About page.\n\nOwner: AllToolBox\nLicense: MIT License\nUpdated: Dec 26, 2026</string>
 
     <string name="title_wizard">Wizard</string>
     <string name="title_settings">Settings</string>
@@ -166,4 +166,43 @@
 
     <string name="framework_none">Not detected</string>
     <string name="xposed_description">Adjust display density and resolution for individual apps</string>
+
+    <string name="settings_export_title">Export configuration</string>
+    <string name="settings_export_desc">Export all per-app configurations and global settings to a JSON backup file</string>
+    <string name="settings_import_title">Import configuration</string>
+    <string name="settings_import_desc">Restore configuration from a JSON backup file, overwriting existing entries for the same apps</string>
+    <string name="export_success">Exported %1$d app configurations</string>
+    <string name="export_empty">There is no configuration to export</string>
+    <string name="export_failed">Export failed</string>
+    <string name="import_confirm_title">Import configuration</string>
+    <string name="import_confirm_body">%1$d app configurations found. Importing will overwrite existing entries for the same apps and global settings; other apps are kept. Continue?</string>
+    <string name="import_done">Imported %1$d app configurations</string>
+    <string name="import_failed">Import failed: invalid file format</string>
+    <string name="import_read_failed">Import failed: cannot read the selected file</string>
+    <string name="import_empty">The backup file contains no importable configuration</string>
+
+    <string name="progress_check_framework">Checking runtime framework</string>
+    <string name="progress_check_root">Checking root permission</string>
+    <string name="progress_check_xposed">Checking Xposed environment</string>
+    <string name="progress_start_service">Starting system service</string>
+    <string name="progress_read_packages">Reading installed apps</string>
+    <string name="progress_read_packages_root">Reading full app list via root</string>
+    <string name="progress_parse_packages">Loading app info %1$d/%2$d</string>
+    <string name="progress_sort_apps">Sorting app list</string>
+    <string name="progress_prepare_ui">Preparing interface</string>
+    <string name="progress_saving_config">Saving configuration</string>
+    <string name="progress_clearing_config">Clearing app configuration</string>
+    <string name="progress_write_prefs">Writing configuration file</string>
+    <string name="progress_kill_target">Stopping target app process</string>
+    <string name="progress_done">Done</string>
+    <string name="progress_preparing">Preparing</string>
+    <string name="progress_overall">Overall progress</string>
+    <string name="preview_mode_enter">Preview</string>
+    <string name="preview_mode_on">Preview mode enabled; nothing will actually be applied</string>
+    <string name="preview_suffix"> (Preview)</string>
+    <string name="export_target_saf">System file picker (Save as)</string>
+    <string name="export_target_dir">App directory (browsable in MT Manager)</string>
+    <string name="export_saved_to">Exported to: %1$s</string>
+    
+    <string name="progress_get_root">Requesting root permission</string>
 </resources>

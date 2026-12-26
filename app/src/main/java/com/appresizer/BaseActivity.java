@@ -9,7 +9,16 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        String lang = ConfigManager.get(newBase).getLang();
-        super.attachBaseContext(LocaleUtils.wrap(newBase, lang));
+        Context fixed = newBase;
+        try {
+            String lang = ConfigManager.safeReadLang(newBase);
+            Context wrapped = LocaleUtils.wrap(newBase, lang);
+            if (wrapped != null) {
+                fixed = wrapped;
+            }
+        } catch (Throwable ignored) {
+            fixed = newBase;
+        }
+        super.attachBaseContext(fixed);
     }
 }

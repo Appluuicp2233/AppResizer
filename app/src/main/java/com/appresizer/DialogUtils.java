@@ -4,12 +4,15 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.v7.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 public final class DialogUtils {
@@ -23,6 +26,14 @@ public final class DialogUtils {
     }
 
     private static AlertDialog progressDialog;
+    private static TextView progressTitle;
+    private static TextView progressStatus;
+    private static TextView progressStatusPercent;
+    private static ProgressBar progressStatusBar;
+    private static TextView progressOverall;
+    private static TextView progressOverallPercent;
+    private static ProgressBar progressOverallBar;
+    private static final Handler PROGRESS_HANDLER = new Handler(Looper.getMainLooper());
 
     private DialogUtils() {
     }
@@ -129,20 +140,128 @@ public final class DialogUtils {
         progressDialog.show();
     }
 
-    // 横向进度条弹窗，用于加载应用列表。
-    public static void showProgressHorizontal(Context context, String text) {
+    // 双进度条弹窗（MT 管理器样式）：
+    // 标题保持原有文案；第一行为当前操作（左标题 + 右百分比），第二行为总体进度（始终已知）。
+    public static void showProgressHorizontal(Context context, String title) {
         dismissProgress();
-        Context ctx = wrap(context);
-        View view = LayoutInflater.from(ctx).inflate(R.layout.dialog_progress_horizontal, null);
-        ((TextView) view.findViewById(R.id.dialog_progress_text)).setText(text);
-        progressDialog = new AlertDialog.Builder(ctx)
-                .setView(view)
-                .setCancelable(false)
-                .create();
-        progressDialog.show();
+        try {
+            Context ctx = wrap(context);
+            View view = LayoutInflater.from(ctx).inflate(R.layout.dialog_progress_horizontal, null);
+            progressTitle = (TextView) view.findViewById(R.id.dialog_progress_title);
+            progressStatus = (TextView) view.findViewById(R.id.dialog_progress_status);
+            progressStatusPercent = (TextView) view.findViewById(R.id.dialog_progress_status_percent);
+            progressStatusBar = (ProgressBar) view.findViewById(R.id.dialog_progress_status_bar);
+            progressOverall = (TextView) view.findViewById(R.id.dialog_progress_overall);
+            progressOverallPercent = (TextView) view.findViewById(R.id.dialog_progress_overall_percent);
+            progressOverallBar = (ProgressBar) view.findViewById(R.id.dialog_progress_overall_bar);
+            if (progressTitle != null) {
+                progressTitle.setText(title);
+            }
+            if (progressStatus != null) {
+                progressStatus.setText(R.string.progress_preparing);
+            }
+            setStatus(-1, 0);
+            setOverall(0);
+            progressDialog = new AlertDialog.Builder(ctx)
+                    .setView(view)
+                    .setCancelable(false)
+                    .create();
+            progressDialog.show();
+        } catch (Throwable ignored) {
+            progressDialog = null;
+        }
+    }
+
+    /**
+     * 更新双进度条弹窗；可在任意线程调用。
+     *
+     * @param status            第一条进度条左侧文字，即正在执行的操作
+     * @param statusPercent     第一条进度条百分比；传负数表示进度不可知，切换为不确定进度条
+     * @param overallPercent    第二条进度条（总体进度）百分比
+     */
+    public static void updateProgress(final String status, final int statusPercent, final int overallPercent) {
+        try {
+            Runnable runnable = new Runnable() {
+                @Override
+                public void run() {
+                    if (progressDialog == null) {
+                        return;
+                    }
+                    if (status != null && progressStatus != null) {
+                        try {
+                            progressStatus.setText(status);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    setStatus(statusPercent, -1);
+                    setOverall(overallPercent);
+                }
+            };
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                runnable.run();
+            } else {
+                PROGRESS_HANDLER.post(runnable);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void setStatus(int percent, int unused) {
+        try {
+            if (progressStatusBar == null) {
+                return;
+            }
+            if (percent < 0) {
+                progressStatusBar.setIndeterminate(true);
+                if (progressStatusPercent != null) {
+                    progressStatusPercent.setText("");
+                }
+            } else {
+                int safe = clampPercent(percent);
+                progressStatusBar.setIndeterminate(false);
+                progressStatusBar.setMax(100);
+                progressStatusBar.setProgress(safe);
+                if (progressStatusPercent != null) {
+                    progressStatusPercent.setText(safe + "%");
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void setOverall(int percent) {
+        try {
+            if (progressOverallBar != null) {
+                int safe = clampPercent(percent);
+                progressOverallBar.setIndeterminate(false);
+                progressOverallBar.setMax(100);
+                progressOverallBar.setProgress(safe);
+            }
+            if (progressOverallPercent != null) {
+                progressOverallPercent.setText(clampPercent(percent) + "%");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static int clampPercent(int percent) {
+        if (percent < 0) {
+            return 0;
+        }
+        if (percent > 100) {
+            return 100;
+        }
+        return percent;
     }
 
     public static void dismissProgress() {
+        progressTitle = null;
+        progressStatus = null;
+        progressStatusPercent = null;
+        progressStatusBar = null;
+        progressOverall = null;
+        progressOverallPercent = null;
+        progressOverallBar = null;
         if (progressDialog != null) {
             try {
                 progressDialog.dismiss();

@@ -9,7 +9,7 @@
 | 项目 | 信息 |
 | --- | --- |
 | 包名 | `com.appresizer` |
-| 当前版本 | 2.0.5 |
+| 当前版本 | 2.0.7 |
 | 作者 | Appluuicp2233 |
 | 所属 | AllToolBox |
 | 开源协议 | MIT License |
@@ -119,6 +119,8 @@ compileOnly files('libs/api-82.jar')
 
 可直接覆盖安装升级，不会因签名不一致导致安装失败。
 
+> 源码仓库不包含任何签名密钥；自行编译 release 时，请使用你自己的密钥完成签名。
+
 ## 六、项目结构
 
 ```
@@ -127,7 +129,6 @@ AppResizer/
 ├── gradlew / gradlew.bat / gradle/wrapper/
 ├── LICENSE
 ├── README.md / README.en.md / README.ja.md
-├── CHANGELOG.md
 ├── icon/                         上架用图标
 └── app/
     ├── build.gradle / proguard-rules.pro
@@ -180,4 +181,4 @@ chmod 644 <dataDir>/shared_prefs/appresizer_config.xml
 
 ## 九、许可
 
-本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
+本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。版本更新记录请在 GitHub Releases 页面查看。

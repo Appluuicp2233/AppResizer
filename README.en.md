@@ -9,7 +9,7 @@
 | Item | Value |
 | --- | --- |
 | Package | `com.appresizer` |
-| Latest version | 2.0.5 |
+| Latest version | 2.0.7 |
 | Author | Appluuicp2233 |
 | Owner | AllToolBox |
 | License | MIT License |
@@ -119,6 +119,8 @@ All historical versions use the same signing key. Certificate SHA-256:
 
 It can be installed over previous versions; installation will not fail due to signature mismatch.
 
+> The source repository does not include any signing key. When building a release yourself, sign it with your own key.
+
 ## 6. Project structure
 
 ```
@@ -127,7 +129,6 @@ AppResizer/
 ├── gradlew / gradlew.bat / gradle/wrapper/
 ├── LICENSE
 ├── README.md / README.en.md / README.ja.md
-├── CHANGELOG.md
 ├── icon/                         Store icons
 └── app/
     ├── build.gradle / proguard-rules.pro
@@ -180,4 +181,4 @@ If the configuration does not take effect, filter `AppResizer` in the Xposed log
 
 ## 9. License
 
-This project is open sourced under the **MIT License**. See [LICENSE](LICENSE). 
+This project is open sourced under the **MIT License**. See [LICENSE](LICENSE). Release notes are available on the GitHub Releases page.

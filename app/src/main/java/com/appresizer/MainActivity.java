@@ -51,6 +51,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     private AppListAdapter adapter;
     private ConfigManager configManager;
     private boolean ready = false;
+    private boolean previewMode = false;
     private boolean lastShowSystem = false;
     private AlertDialog progressDialog;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -134,43 +135,72 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     }
 
     private void startEnvFlow() {
-        showProgress(getString(R.string.checking_env));
+        DialogUtils.showProgressHorizontal(this, getString(R.string.checking_env));
         new AsyncTask<Void, Void, Integer>() {
             @Override
             protected Integer doInBackground(Void... params) {
-                return EnvChecker.check();
+                DialogUtils.updateProgress(getString(R.string.progress_check_framework), -1, 6);
+                sleepQuietly(200);
+                DialogUtils.updateProgress(getString(R.string.progress_check_root), -1, 18);
+                boolean rootOk = EnvChecker.isRootAvailable();
+                sleepQuietly(240);
+                DialogUtils.updateProgress(getString(R.string.progress_check_xposed), -1, 32);
+                int state = EnvChecker.check();
+                sleepQuietly(160);
+                if (state == EnvChecker.STATE_ACTIVE && rootOk) {
+                    DialogUtils.updateProgress(getString(R.string.progress_start_service), -1, 44);
+                }
+                return state;
             }
 
             @Override
             protected void onPostExecute(Integer state) {
-                dismissProgress();
-                if (isFinishing()) {
+                if (isFinishing() || isDestroyed()) {
+                    DialogUtils.dismissProgress();
                     return;
                 }
                 if (state == EnvChecker.STATE_ACTIVE) {
                     onEnvReady();
                 } else {
+                    DialogUtils.dismissProgress();
                     showEnvError(state);
                 }
             }
         }.execute();
     }
 
+    private static void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void onEnvReady() {
         ready = true;
         updateActiveState();
-        showProgress(getString(R.string.starting_service));
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                dismissProgress();
-                if (isFinishing()) {
+                if (isFinishing() || isDestroyed()) {
+                    DialogUtils.dismissProgress();
                     return;
                 }
                 showSnack(R.string.service_started);
                 loadApps(true);
             }
-        }, 700);
+        }, 300);
+    }
+
+    /**
+     * 预览模式：不依赖 Xposed / root，直接进入主界面浏览与编辑配置。
+     */
+    private void enterPreviewMode() {
+        previewMode = true;
+        ready = true;
+        updateActiveState();
+        loadApps(true);
+        showSnack(R.string.preview_mode_on);
     }
 
     private void showEnvError(final int state) {
@@ -195,6 +225,12 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         exitApp();
+                    }
+                })
+                .setNeutralButton(R.string.preview_mode_enter, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        enterPreviewMode();
                     }
                 })
                 .setPositiveButton(R.string.retry, new DialogInterface.OnClickListener() {
@@ -273,35 +309,6 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         }
     }
 
-    private void showProgress(String text) {
-        dismissProgress();
-        View view = getLayoutInflater().inflate(R.layout.dialog_progress, null);
-        ((TextView) view.findViewById(R.id.dialog_progress_text)).setText(text);
-        progressDialog = new AlertDialog.Builder(DialogUtils.wrap(this))
-                .setView(view)
-                .setCancelable(false)
-                .create();
-        progressDialog.show();
-    }
-
-    private void showProgressHorizontal(String text) {
-        dismissProgress();
-        View view = getLayoutInflater().inflate(R.layout.dialog_progress_horizontal, null);
-        ((TextView) view.findViewById(R.id.dialog_progress_text)).setText(text);
-        progressDialog = new AlertDialog.Builder(DialogUtils.wrap(this))
-                .setView(view)
-                .setCancelable(false)
-                .create();
-        progressDialog.show();
-    }
-
-    private void dismissProgress() {
-        if (progressDialog != null) {
-            progressDialog.dismiss();
-            progressDialog = null;
-        }
-    }
-
     private void loadApps(final boolean showDialog) {
         loadApps(showDialog, false);
     }
@@ -312,7 +319,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
      */
     private void loadApps(final boolean showDialog, final boolean clearFirst) {
         if (showDialog) {
-            showProgressHorizontal(getString(R.string.loading_apps));
+            DialogUtils.showProgressHorizontal(this, getString(R.string.loading_apps));
             swipeRefresh.setRefreshing(true);
         }
         if (clearFirst) {
@@ -323,8 +330,16 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         new AsyncTask<Void, Void, List<AppInfo>>() {
             @Override
             protected List<AppInfo> doInBackground(Void... params) {
+                ScanCallback callback = new ScanCallback() {
+                    @Override
+                    public void onScan(String status, int statusPercent, int overallPercent) {
+                        if (showDialog) {
+                            DialogUtils.updateProgress(status, statusPercent, overallPercent);
+                        }
+                    }
+                };
                 // 每次刷新都重新扫描，不复用任何缓存。
-                return queryApps();
+                return queryApps(callback);
             }
 
             @Override
@@ -333,7 +348,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
                     @Override
                     public void run() {
                         if (showDialog) {
-                            dismissProgress();
+                            DialogUtils.dismissProgress();
                         }
                         if (isFinishing() || isDestroyed()) {
                             return;
@@ -356,6 +371,14 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         }.execute();
     }
 
+    private interface ScanCallback {
+        void onScan(String status, int statusPercent, int overallPercent);
+    }
+
+    private String previewSuffix() {
+        return previewMode ? getString(R.string.preview_suffix) : "";
+    }
+
     // 刷新/加载完成后，仅内容列表在 0.2 秒内淡入，顶部栏不闪。
     private void fadeInContent() {
         try {
@@ -366,20 +389,31 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         }
     }
 
-    private List<AppInfo> queryApps() {
+    private List<AppInfo> queryApps(ScanCallback callback) {
         PackageManager packageManager = getPackageManager();
         List<AppInfo> result = new ArrayList<AppInfo>();
         boolean showSystem = configManager.isShowSystem();
         boolean rootMode = configManager.getListMode() == ConfigManager.LIST_MODE_ROOT;
 
+        report(callback, getString(R.string.progress_read_packages), -1, 50);
         List<ApplicationInfo> installed;
         if (rootMode) {
+            report(callback, getString(R.string.progress_get_root), -1, 54);
             installed = queryAppsByRoot(packageManager, showSystem);
         } else {
             installed = packageManager.getInstalledApplications(0);
         }
 
-        for (ApplicationInfo info : installed) {
+        int total = installed != null ? installed.size() : 0;
+        int lastPercent = -1;
+        for (int i = 0; i < total; i++) {
+            ApplicationInfo info = installed.get(i);
+            int percent = (int) ((i + 1) * 100.0 / Math.max(1, total));
+            if (percent != lastPercent) {
+                lastPercent = percent;
+                report(callback, getString(R.string.progress_parse_packages, i + 1, total), percent,
+                        58 + (int) ((i + 1) * 34.0 / Math.max(1, total)));
+            }
             boolean system = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
             // 无论系统接口还是 root 接口，是否显示系统应用都由"显示系统应用"开关决定。
             if (system && !showSystem) {
@@ -393,13 +427,21 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
             item.method = configManager.getMethod(info.packageName);
             result.add(item);
         }
+        report(callback, getString(R.string.progress_sort_apps), -1, 94);
         Collections.sort(result, new Comparator<AppInfo>() {
             @Override
             public int compare(AppInfo first, AppInfo second) {
                 return first.label.compareToIgnoreCase(second.label);
             }
         });
+        report(callback, getString(R.string.progress_prepare_ui), -1, 99);
         return result;
+    }
+
+    private void report(ScanCallback callback, String status, int statusPercent, int overallPercent) {
+        if (callback != null) {
+            callback.onScan(status, statusPercent, overallPercent);
+        }
     }
 
     /**
@@ -475,12 +517,13 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         if (showSystem != null) {
             showSystem.setChecked(configManager.isShowSystem());
         }
-        // 顶部栏与菜单图标统一为白色（与应用详情页"打开"按钮保持一致）。
+        // 顶部栏为浅灰色，菜单图标使用深灰色以保持可读。
         try {
+            int tint = android.support.v4.content.ContextCompat.getColor(this, R.color.toolbar_icon);
             for (int i = 0; i < menu.size(); i++) {
                 MenuItem item = menu.getItem(i);
                 if (item.getIcon() != null) {
-                    item.getIcon().setTint(android.graphics.Color.WHITE);
+                    item.getIcon().setTint(tint);
                 }
             }
         } catch (Throwable ignored) {

@@ -35,7 +35,7 @@
     </style>
 
     <style name="ToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <item name="colorControlNormal">@android:color/white</item>
+        <item name="colorControlNormal">@color/toolbar_icon</item>
         <item name="android:textColorPrimary">@android:color/white</item>
     </style>
 

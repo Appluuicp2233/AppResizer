@@ -1,5 +1,8 @@
 package com.appresizer;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.support.v7.app.ActionBar;
 import android.support.v7.widget.SwitchCompat;
@@ -8,8 +11,21 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class SettingsActivity extends BaseActivity {
+
+    private static final int REQ_EXPORT = 2001;
+    private static final int REQ_IMPORT = 2002;
+    private static final int MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+    private static final String MIME_JSON = "application/json";
 
     private ConfigManager configManager;
     private TextView defaultDpiValue;
@@ -121,6 +137,20 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 showLanguageDialog();
+            }
+        });
+
+        findViewById(R.id.settings_export).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startExport();
+            }
+        });
+
+        findViewById(R.id.settings_import).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startImport();
             }
         });
 
@@ -254,6 +284,243 @@ public class SettingsActivity extends BaseActivity {
                 refresh();
             }
         });
+    }
+
+    // ===================== 配置导出 / 导入 =====================
+
+    private void startExport() {
+        try {
+            String json = configManager.exportJson();
+            if (json == null) {
+                toast(getString(R.string.export_failed));
+                return;
+            }
+            String name = backupFileName();
+            // 先写入应用私有目录下的 exports 文件夹，再通过系统分享面板交给用户选择应用，
+            // 与导入配置一样使用应用选择器：MT 管理器、文件管理器等第三方应用都能接收。
+            java.io.File dir = new java.io.File(getExternalFilesDir(null) != null
+                    ? getExternalFilesDir(null) : getFilesDir(), "exports");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            java.io.File file = new java.io.File(dir, name);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+            out.write(json.getBytes("UTF-8"));
+            out.flush();
+            out.close();
+
+            Uri uri = android.support.v4.content.FileProvider.getUriForFile(
+                    this, "com.appresizer.fileprovider", file);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("*/*");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_TEXT, json);
+            send.putExtra(Intent.EXTRA_SUBJECT, name);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, getString(R.string.settings_export_title));
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(chooser);
+        } catch (Throwable throwable) {
+            // 没有任何应用可接收时，退回到直接保存到应用目录。
+            exportToAppDir();
+        }
+    }
+
+    private String backupFileName() {
+        String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
+        return "appresizer-backup-" + stamp + ".json";
+    }
+
+    /**
+     * 兜底：保存到应用专属目录 /sdcard/Android/data/com.appresizer/files/exports/。
+     */
+    private void exportToAppDir() {
+        try {
+            String json = configManager.exportJson();
+            if (json == null) {
+                toast(getString(R.string.export_failed));
+                return;
+            }
+            java.io.File dir = new java.io.File(getExternalFilesDir(null) != null
+                    ? getExternalFilesDir(null) : getFilesDir(), "exports");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            java.io.File file = new java.io.File(dir, backupFileName());
+            java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+            out.write(json.getBytes("UTF-8"));
+            out.flush();
+            out.close();
+            Toast.makeText(this, getString(R.string.export_saved_to, file.getAbsolutePath()),
+                    Toast.LENGTH_LONG).show();
+        } catch (Throwable throwable) {
+            toast(getString(R.string.export_failed));
+        }
+    }
+
+    private void startImport() {
+        try {
+            // 使用 ACTION_GET_CONTENT：系统文件选择器、MT 管理器、ES 文件浏览器等第三方
+            // 文件管理类应用都能响应；ACTION_OPEN_DOCUMENT 只有支持 SAF 的应用才出现。
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("*/*");
+            Intent chooser = Intent.createChooser(pick, getString(R.string.settings_import_title));
+            startActivityForResult(chooser, REQ_IMPORT);
+        } catch (Throwable throwable) {
+            try {
+                Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                fallback.setType("*/*");
+                startActivityForResult(fallback, REQ_IMPORT);
+            } catch (Throwable ignored) {
+                toast(getString(R.string.import_read_failed));
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        final Uri uri = data.getData();
+        if (requestCode == REQ_EXPORT) {
+            handleExport(uri);
+        } else if (requestCode == REQ_IMPORT) {
+            handleImport(uri);
+        }
+    }
+
+    private void handleExport(Uri uri) {
+        try {
+            String json = configManager.exportJson();
+            if (json == null) {
+                toast(getString(R.string.export_failed));
+                return;
+            }
+            OutputStream out = getContentResolver().openOutputStream(uri, "wt");
+            if (out == null) {
+                toast(getString(R.string.export_failed));
+                return;
+            }
+            byte[] bytes = json.getBytes("UTF-8");
+            out.write(bytes);
+            out.flush();
+            out.close();
+            int count = countConfiguredApps(json);
+            if (count <= 0) {
+                toast(getString(R.string.export_empty));
+            } else {
+                toast(getString(R.string.export_success, count));
+            }
+        } catch (Throwable throwable) {
+            toast(getString(R.string.export_failed));
+        }
+    }
+
+    private int countConfiguredApps(String json) {
+        try {
+            org.json.JSONArray apps = new org.json.JSONObject(json).optJSONArray("apps");
+            return apps == null ? 0 : apps.length();
+        } catch (Throwable throwable) {
+            return 0;
+        }
+    }
+
+    private void handleImport(Uri uri) {
+        String text = readText(uri);
+        if (text == null) {
+            toast(getString(R.string.import_read_failed));
+            return;
+        }
+        final int appCount = countConfiguredApps(text);
+        if (appCount == 0 && !text.contains("\"settings\"")) {
+            toast(getString(R.string.import_failed));
+            return;
+        }
+        final String payload = text;
+        showImportConfirm(payload, appCount);
+    }
+
+    private void showImportConfirm(final String payload, final int appCount) {
+        try {
+            final android.support.v7.app.AlertDialog dialog = new android.support.v7.app.AlertDialog.Builder(
+                    DialogUtils.wrap(this))
+                    .setCustomTitle(DialogUtils.title(this, R.string.import_confirm_title))
+                    .setMessage(getString(R.string.import_confirm_body, appCount))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.confirm, new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            applyImport(payload);
+                        }
+                    })
+                    .create();
+            dialog.show();
+        } catch (Throwable throwable) {
+            applyImport(payload);
+        }
+    }
+
+    private void applyImport(String payload) {
+        try {
+            int[] result = configManager.importJson(payload);
+            int appCount = result[0];
+            toast(getString(R.string.import_done, appCount));
+            // 语言或全局项可能被修改，重建界面以立即生效并刷新显示。
+            recreate();
+        } catch (IllegalArgumentException e) {
+            toast(getString(R.string.import_failed));
+        } catch (Throwable throwable) {
+            toast(getString(R.string.import_failed));
+        }
+    }
+
+    private String readText(Uri uri) {
+        InputStream in = null;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int total = 0;
+            int len;
+            while ((len = in.read(buffer)) != -1) {
+                total += len;
+                if (total > MAX_IMPORT_BYTES) {
+                    return null;
+                }
+                bos.write(buffer, 0, len);
+            }
+            String text = bos.toString("UTF-8");
+            // 去掉可能存在的 UTF-8 BOM
+            if (text.length() > 0 && text.charAt(0) == '\uFEFF') {
+                text = text.substring(1);
+            }
+            return text;
+        } catch (Throwable throwable) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private void toast(String message) {
+        try {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

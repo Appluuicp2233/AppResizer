@@ -32,13 +32,25 @@ public final class LocaleUtils {
 
     /**
      * 在给定 base 之上叠加 200 DPI 与所选语言，返回可用于 attachBaseContext 的上下文。
+     * 任何环节失败都返回 base 本身，绝不抛异常（启动阶段抛异常会直接闪退）。
      */
     public static Context wrap(Context base, String lang) {
-        Configuration configuration = new Configuration(base.getResources().getConfiguration());
-        configuration.densityDpi = BaseActivity.APP_DENSITY;
-        Locale locale = resolveLocale(lang);
-        configuration.locale = locale;
-        Locale.setDefault(locale);
-        return base.createConfigurationContext(configuration);
+        if (base == null) {
+            return null;
+        }
+        try {
+            Configuration configuration = new Configuration(base.getResources().getConfiguration());
+            if (configuration.densityDpi <= 0) {
+                configuration.densityDpi = base.getResources().getDisplayMetrics().densityDpi;
+            }
+            configuration.densityDpi = BaseActivity.APP_DENSITY;
+            Locale locale = resolveLocale(lang);
+            configuration.locale = locale;
+            Locale.setDefault(locale);
+            Context wrapped = base.createConfigurationContext(configuration);
+            return wrapped != null ? wrapped : base;
+        } catch (Throwable ignored) {
+            return base;
+        }
     }
 }

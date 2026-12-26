@@ -2,14 +2,24 @@ package com.appresizer;
 
 import android.app.Application;
 import android.content.Context;
-import android.content.res.Configuration;
 
 public class AppResizerApp extends Application {
 
     @Override
     protected void attachBaseContext(Context base) {
-        String lang = ConfigManager.get(base).getLang();
-        super.attachBaseContext(LocaleUtils.wrap(base, lang));
+        // 启动第一步：只做「读语言 + 生成上下文」，任何异常都必须兜底，
+        // 否则进程会直接在启动阶段闪退（不经过 CrashHandler）。
+        Context fixed = base;
+        try {
+            String lang = ConfigManager.safeReadLang(base);
+            Context wrapped = LocaleUtils.wrap(base, lang);
+            if (wrapped != null) {
+                fixed = wrapped;
+            }
+        } catch (Throwable ignored) {
+            fixed = base;
+        }
+        super.attachBaseContext(fixed);
     }
 
     @Override

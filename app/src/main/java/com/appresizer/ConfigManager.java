@@ -71,7 +71,23 @@ public class ConfigManager {
     private final SharedPreferences prefs;
 
     private ConfigManager(Context context) {
-        appContext = context.getApplicationContext();
+        // 注意：在 Application.attachBaseContext 阶段 getApplicationContext() 仍为 null，
+        // 直接使用会在启动第一帧抛出空指针导致闪退，这里必须做空值兜底。
+        Context app = null;
+        if (context != null) {
+            try {
+                app = context.getApplicationContext();
+            } catch (Throwable ignored) {
+                app = null;
+            }
+        }
+        if (app == null) {
+            app = context;
+        }
+        if (app == null) {
+            throw new IllegalStateException("ConfigManager requires a non-null Context");
+        }
+        appContext = app;
         prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
@@ -80,6 +96,28 @@ public class ConfigManager {
             instance = new ConfigManager(context);
         }
         return instance;
+    }
+
+    /**
+     * 启动阶段安全读取语言设置：不依赖 ConfigManager 单例，避免 attachBaseContext 早期初始化失败。
+     */
+    public static String safeReadLang(Context context) {
+        if (context == null) {
+            return LANG_SYSTEM;
+        }
+        try {
+            String lang = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .getString(KEY_LANG, LANG_SYSTEM);
+            if (lang == null) {
+                return LANG_SYSTEM;
+            }
+            if (LANG_ZH.equals(lang) || LANG_EN.equals(lang) || LANG_JA.equals(lang)) {
+                return lang;
+            }
+            return LANG_SYSTEM;
+        } catch (Throwable ignored) {
+            return LANG_SYSTEM;
+        }
     }
 
     public int getDefaultDpi() {
@@ -237,6 +275,191 @@ public class ConfigManager {
                 .remove("method_" + packageName)
                 .commit();
         makeReadable();
+    }
+
+    // ===================== 配置导出 / 导入 =====================
+
+    public static final String BACKUP_APP_TAG = "AppResizer";
+    public static final int BACKUP_SCHEMA = 1;
+
+    /**
+     * 将全部「全局设置 + 各应用配置」打包为 JSON 文本。
+     */
+    public String exportJson() {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject();
+            root.put("app", BACKUP_APP_TAG);
+            root.put("schema", BACKUP_SCHEMA);
+            root.put("version", appVersionName());
+            root.put("exported_at", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                    .format(new java.util.Date()));
+
+            org.json.JSONObject settings = new org.json.JSONObject();
+            settings.put(KEY_DEFAULT_DPI, getDefaultDpi());
+            settings.put(KEY_DEFAULT_WIDTH, getDefaultWidth());
+            settings.put(KEY_DEFAULT_HEIGHT, getDefaultHeight());
+            settings.put(KEY_DPI_METHOD, getDpiMethod());
+            settings.put(KEY_KILL_METHOD, getKillMethod());
+            settings.put(KEY_LIST_MODE, getListMode());
+            settings.put(KEY_SHOW_SYSTEM, isShowSystem());
+            settings.put(KEY_SHOW_STATUS, isShowStatus());
+            settings.put(KEY_LANG, getLang());
+            root.put("settings", settings);
+
+            java.util.TreeSet<String> packages = collectPackages();
+            org.json.JSONArray apps = new org.json.JSONArray();
+            for (String pkg : packages) {
+                if (pkg == null || pkg.isEmpty()) {
+                    continue;
+                }
+                org.json.JSONObject item = new org.json.JSONObject();
+                item.put("package", pkg);
+                item.put("dpi", getDpi(pkg));
+                item.put("width", getWidth(pkg));
+                item.put("height", getHeight(pkg));
+                item.put("method", getMethod(pkg));
+                apps.put(item);
+            }
+            root.put("apps", apps);
+            return root.toString(2);
+        } catch (Throwable throwable) {
+            return null;
+        }
+    }
+
+    private java.util.TreeSet<String> collectPackages() {
+        java.util.TreeSet<String> result = new java.util.TreeSet<String>();
+        try {
+            for (String key : prefs.getAll().keySet()) {
+                if (key == null) {
+                    continue;
+                }
+                if (key.startsWith("dpi_")) {
+                    result.add(key.substring("dpi_".length()));
+                } else if (key.startsWith("width_")) {
+                    result.add(key.substring("width_".length()));
+                } else if (key.startsWith("height_")) {
+                    result.add(key.substring("height_".length()));
+                } else if (key.startsWith("method_")) {
+                    result.add(key.substring("method_".length()));
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return result;
+    }
+
+    private String appVersionName() {
+        try {
+            return appContext.getPackageManager().getPackageInfo(appContext.getPackageName(), 0).versionName;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * 导入 JSON 备份。
+     * 同名应用的配置与全局设置会被覆盖，其余应用保持不变；协议同意状态、首次运行标记等不受影响。
+     *
+     * @return int[]{应用数量, 全局设置数量}
+     * @throws IllegalArgumentException 备份内容无效
+     */
+    public int[] importJson(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("empty");
+        }
+        try {
+            org.json.JSONObject root = new org.json.JSONObject(text);
+            if (!root.has("apps") && !root.has("settings")) {
+                throw new IllegalArgumentException("not a backup");
+            }
+            SharedPreferences.Editor editor = prefs.edit();
+            int settingCount = 0;
+            org.json.JSONObject settings = root.optJSONObject("settings");
+            if (settings != null) {
+                int dpi = clamp(settings.optInt(KEY_DEFAULT_DPI, 0), 0, DPI_MAX);
+                if (dpi != 0 && (dpi < DPI_MIN || dpi > DPI_MAX)) {
+                    dpi = 0;
+                }
+                editor.putInt(KEY_DEFAULT_DPI, dpi);
+                editor.putInt(KEY_DEFAULT_WIDTH, validSize(settings.optInt(KEY_DEFAULT_WIDTH, 0)));
+                editor.putInt(KEY_DEFAULT_HEIGHT, validSize(settings.optInt(KEY_DEFAULT_HEIGHT, 0)));
+                int method = settings.optInt(KEY_DPI_METHOD, METHOD_CONFIGURATION);
+                editor.putInt(KEY_DPI_METHOD, (method >= 0 && method < METHOD_COUNT) ? method : METHOD_CONFIGURATION);
+                int kill = settings.optInt(KEY_KILL_METHOD, KILL_METHOD_FORCE);
+                editor.putInt(KEY_KILL_METHOD, (kill >= 0 && kill <= KILL_METHOD_NONE) ? kill : KILL_METHOD_FORCE);
+                int listMode = settings.optInt(KEY_LIST_MODE, LIST_MODE_SYSTEM);
+                editor.putInt(KEY_LIST_MODE, listMode == LIST_MODE_ROOT ? LIST_MODE_ROOT : LIST_MODE_SYSTEM);
+                editor.putBoolean(KEY_SHOW_SYSTEM, settings.optBoolean(KEY_SHOW_SYSTEM, isShowSystem()));
+                editor.putBoolean(KEY_SHOW_STATUS, settings.optBoolean(KEY_SHOW_STATUS, isShowStatus()));
+                String lang = settings.optString(KEY_LANG, getLang());
+                if (!LANG_ZH.equals(lang) && !LANG_EN.equals(lang) && !LANG_JA.equals(lang)) {
+                    lang = LANG_SYSTEM;
+                }
+                editor.putString(KEY_LANG, lang);
+                settingCount = 9;
+            }
+
+            int appCount = 0;
+            org.json.JSONArray apps = root.optJSONArray("apps");
+            if (apps != null) {
+                for (int i = 0; i < apps.length(); i++) {
+                    org.json.JSONObject item = apps.optJSONObject(i);
+                    if (item == null) {
+                        continue;
+                    }
+                    String pkg = item.optString("package", "");
+                    if (pkg.isEmpty() || pkg.indexOf('/') >= 0 || pkg.indexOf(' ') >= 0) {
+                        continue;
+                    }
+                    int dpi = item.optInt("dpi", 0);
+                    if (dpi != 0 && (dpi < DPI_MIN || dpi > DPI_MAX)) {
+                        dpi = 0;
+                    }
+                    int width = validSize(item.optInt("width", 0));
+                    int height = validSize(item.optInt("height", 0));
+                    int method = item.optInt("method", -1);
+                    if (method < -1 || method >= METHOD_COUNT) {
+                        method = -1;
+                    }
+                    editor.putInt("dpi_" + pkg, dpi);
+                    editor.putInt("width_" + pkg, width);
+                    editor.putInt("height_" + pkg, height);
+                    editor.putInt("method_" + pkg, method);
+                    appCount++;
+                }
+            }
+            if (appCount == 0 && settingCount == 0) {
+                throw new IllegalArgumentException("empty backup");
+            }
+            editor.commit();
+            makeReadable();
+            return new int[]{appCount, settingCount};
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Throwable throwable) {
+            throw new IllegalArgumentException("invalid backup");
+        }
+    }
+
+    private static int clamp(int value, int min, int max) {
+        if (value < min) {
+            return min;
+        }
+        if (value > max) {
+            return max;
+        }
+        return value;
+    }
+
+    private static int validSize(int value) {
+        if (value == 0) {
+            return 0;
+        }
+        if (value < SIZE_MIN || value > SIZE_MAX) {
+            return 0;
+        }
+        return value;
     }
 
     public File getPrefsFile() {

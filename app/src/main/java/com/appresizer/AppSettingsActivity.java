@@ -189,12 +189,13 @@ public class AppSettingsActivity extends BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_app_settings, menu);
-        // 右上角操作图标统一为白色。
+        // 顶部栏为浅灰色，操作图标使用深灰色以保持可读。
         try {
+            int tint = android.support.v4.content.ContextCompat.getColor(this, R.color.toolbar_icon);
             for (int i = 0; i < menu.size(); i++) {
                 MenuItem item = menu.getItem(i);
                 if (item.getIcon() != null) {
-                    item.getIcon().setTint(android.graphics.Color.WHITE);
+                    item.getIcon().setTint(tint);
                 }
             }
         } catch (Throwable ignored) {
@@ -238,12 +239,31 @@ public class AppSettingsActivity extends BaseActivity {
         final int finalWidth = width;
         final int finalHeight = height;
         final int finalMethod = method;
-        DialogUtils.showProgress(this, getString(R.string.saving_apply));
+        DialogUtils.showProgressHorizontal(this, getString(R.string.progress_saving_config));
         new AsyncTask<Void, Void, Boolean>() {
             @Override
             protected Boolean doInBackground(Void... params) {
                 configManager.saveConfig(packageName, finalDpi, finalWidth, finalHeight, finalMethod);
+                DialogUtils.updateProgress(getString(R.string.progress_write_prefs), -1, 40);
+                try {
+                    Thread.sleep(150);
+                } catch (Throwable ignored) {
+                }
+                boolean forceKill = configManager.getKillMethod() == ConfigManager.KILL_METHOD_FORCE;
+                if (forceKill && EnvChecker.isRootAvailable()) {
+                    DialogUtils.updateProgress(getString(R.string.progress_get_root), -1, 65);
+                    try {
+                        Thread.sleep(150);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                DialogUtils.updateProgress(getString(R.string.progress_kill_target), -1, 85);
                 killTarget();
+                try {
+                    Thread.sleep(150);
+                } catch (Throwable ignored) {
+                }
+                DialogUtils.updateProgress(getString(R.string.progress_done), 100, 100);
                 return Boolean.TRUE;
             }
 
@@ -259,12 +279,23 @@ public class AppSettingsActivity extends BaseActivity {
     }
 
     private void doReset() {
-        DialogUtils.showProgress(this, getString(R.string.resetting));
+        DialogUtils.showProgressHorizontal(this, getString(R.string.progress_clearing_config));
         new AsyncTask<Void, Void, Boolean>() {
             @Override
             protected Boolean doInBackground(Void... params) {
                 configManager.reset(packageName);
+                DialogUtils.updateProgress(getString(R.string.progress_write_prefs), -1, 45);
+                try {
+                    Thread.sleep(150);
+                } catch (Throwable ignored) {
+                }
+                DialogUtils.updateProgress(getString(R.string.progress_kill_target), -1, 80);
                 killTarget();
+                try {
+                    Thread.sleep(150);
+                } catch (Throwable ignored) {
+                }
+                DialogUtils.updateProgress(getString(R.string.progress_done), 100, 100);
                 return Boolean.TRUE;
             }
 
