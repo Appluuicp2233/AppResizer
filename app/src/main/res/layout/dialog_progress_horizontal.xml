@@ -49,7 +49,7 @@
         android:id="@+id/dialog_progress_status_bar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:indeterminate="false"
         android:max="100"
@@ -91,11 +91,11 @@
         android:id="@+id/dialog_progress_overall_bar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:indeterminate="false"
         android:max="100"
         android:progress="0"
         android:progressBackgroundTint="#33FFFFFF"
-        android:progressTint="@color/success" />
+        android:progressTint="@color/accent" />
 </LinearLayout>

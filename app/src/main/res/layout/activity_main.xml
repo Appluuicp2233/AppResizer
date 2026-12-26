@@ -28,20 +28,33 @@
                 android:theme="@style/ToolbarTheme"
                 app:popupTheme="@style/AppTheme.Popup" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/banner_inactive"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="44dp"
                 android:background="@color/warning"
-                android:clickable="true"
-                android:focusable="true"
                 android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="@string/env_banner"
-                android:textColor="#FF212121"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/banner_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@string/env_banner"
+                    android:src="@drawable/ic_warning" />
+
+                <TextView
+                    android:id="@+id/banner_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/env_banner"
+                    android:textColor="#FF212121"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <android.support.v4.widget.SwipeRefreshLayout
                 android:id="@+id/swipe_refresh"

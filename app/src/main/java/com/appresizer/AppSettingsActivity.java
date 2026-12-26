@@ -232,6 +232,10 @@ public class AppSettingsActivity extends BaseActivity {
     }
 
     private void saveAndApply() {
+        if (!MainActivity.sEnvActive) {
+            Snackbar.make(findViewById(R.id.coordinator), R.string.save_blocked, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
         if (dpi <= 0 || dpi < ConfigManager.DPI_MIN || dpi > ConfigManager.DPI_MAX) {
             dpi = configManager.getDefaultDpi();
         }
@@ -279,6 +283,10 @@ public class AppSettingsActivity extends BaseActivity {
     }
 
     private void doReset() {
+        if (!MainActivity.sEnvActive) {
+            Snackbar.make(findViewById(R.id.coordinator), R.string.reset_blocked, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
         DialogUtils.showProgressHorizontal(this, getString(R.string.progress_clearing_config));
         new AsyncTask<Void, Void, Boolean>() {
             @Override

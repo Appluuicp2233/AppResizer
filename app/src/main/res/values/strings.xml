@@ -58,7 +58,7 @@
     <string name="saving_apply">正在保存并生效</string>
     <string name="resetting">正在恢复默认配置</string>
 
-    <string name="env_banner">模块未激活，点击关闭</string>
+    <string name="env_banner">模块未激活</string>
     <string name="env_error_body">本应用可能无法正常工作。\n\n当前未检测到可用的运行环境，或者本模块尚未在框架中被勾选启用。</string>
     <string name="env_error_root">未检测到 root 权限</string>
     <string name="env_error_xposed">未检测到 Xposed 框架</string>
@@ -203,4 +203,8 @@
     <string name="export_target_dir">应用目录（MT 管理器可直接访问）</string>
     <string name="export_saved_to">已导出到：%1$s</string>
     <string name="progress_get_root">正在获取 root 权限</string>
+    <string name="banner_cannot_close">模块未激活，无法关闭</string>
+    <string name="refresh_blocked">模块未激活，无法刷新应用列表</string>
+    <string name="save_blocked">模块未激活，无法保存配置</string>
+    <string name="reset_blocked">模块未激活，无法重置配置</string>
 </resources>

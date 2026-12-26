@@ -47,7 +47,9 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     private View contentRoot;
     private RecyclerView recyclerView;
     private SwipeRefreshLayout swipeRefresh;
-    private TextView banner;
+    private View banner;
+    /** 运行环境是否可用（模块已激活）。未激活时禁止刷新与保存。 */
+    public static boolean sEnvActive = false;
     private AppListAdapter adapter;
     private ConfigManager configManager;
     private boolean ready = false;
@@ -80,7 +82,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
 
         recyclerView = (RecyclerView) findViewById(R.id.recycler_view);
         swipeRefresh = (SwipeRefreshLayout) findViewById(R.id.swipe_refresh);
-        banner = (TextView) findViewById(R.id.banner_inactive);
+        banner = findViewById(R.id.banner_inactive);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new AppListAdapter(new AppListAdapter.OnItemClickListener() {
@@ -97,7 +99,12 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
             @Override
             public void onRefresh() {
-                // 真正重新获取列表：清空当前数据 -> 重新扫描 -> 回填。
+                // 未激活时禁止刷新；真正重新获取列表时清空当前数据 -> 重新扫描 -> 回填。
+                if (!sEnvActive) {
+                    swipeRefresh.setRefreshing(false);
+                    showSnack(R.string.refresh_blocked);
+                    return;
+                }
                 loadApps(true, true);
             }
         });
@@ -105,7 +112,10 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         banner.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                banner.setVisibility(View.GONE);
+                // 模块未激活的提示条不允许关闭。
+                if (!sEnvActive) {
+                    showSnack(R.string.banner_cannot_close);
+                }
             }
         });
 
@@ -178,6 +188,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
 
     private void onEnvReady() {
         ready = true;
+        sEnvActive = true;
         updateActiveState();
         handler.postDelayed(new Runnable() {
             @Override
@@ -198,6 +209,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     private void enterPreviewMode() {
         previewMode = true;
         ready = true;
+        sEnvActive = false;
         updateActiveState();
         loadApps(true);
         showSnack(R.string.preview_mode_on);
