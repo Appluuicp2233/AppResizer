@@ -35,6 +35,7 @@ public class SettingsActivity extends BaseActivity {
     private TextView killMethodValue;
     private TextView listModeValue;
     private TextView languageValue;
+    private TextView appDpiValue;
     private SwitchCompat showSystemSwitch;
 
     private static final String[] LANG_VALUES = {
@@ -65,6 +66,7 @@ public class SettingsActivity extends BaseActivity {
         killMethodValue = (TextView) findViewById(R.id.settings_kill_method_value);
         listModeValue = (TextView) findViewById(R.id.settings_list_mode_value);
         languageValue = (TextView) findViewById(R.id.settings_language_value);
+        appDpiValue = (TextView) findViewById(R.id.settings_app_dpi_value);
         showSystemSwitch = (SwitchCompat) findViewById(R.id.settings_show_system_switch);
 
         findViewById(R.id.settings_default_dpi).setOnClickListener(new View.OnClickListener() {
@@ -140,6 +142,27 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        findViewById(R.id.settings_app_dpi).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int systemDpi = 320;
+                try {
+                    systemDpi = android.content.res.Resources.getSystem().getDisplayMetrics().densityDpi;
+                } catch (Throwable ignored) {
+                }
+                int current = configManager.getAppDpi();
+                int initial = current > 0 ? current : systemDpi;
+                DialogUtils.showAppDpiDialog(SettingsActivity.this, initial, new DialogUtils.OnNumberResult() {
+                    @Override
+                    public void onResult(int value) {
+                        configManager.setAppDpi(value);
+                        toast(getString(R.string.app_dpi_restart_tip));
+                        restartSelf();
+                    }
+                });
+            }
+        });
+
         findViewById(R.id.settings_export).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -182,6 +205,8 @@ public class SettingsActivity extends BaseActivity {
         listModeValue.setText(configManager.getListMode() == ConfigManager.LIST_MODE_ROOT
                 ? getString(R.string.list_mode_root) : getString(R.string.list_mode_system));
         languageValue.setText(langName(configManager.getLang()));
+        int appDpi = configManager.getAppDpi();
+        appDpiValue.setText(appDpi > 0 ? String.valueOf(appDpi) : getString(R.string.app_dpi_follow_system));
         showSystemSwitch.setChecked(configManager.isShowSystem());
     }
 
@@ -207,6 +232,26 @@ public class SettingsActivity extends BaseActivity {
         return langNames()[langIndex(lang)];
     }
 
+    /** 重启本应用（先排一个启动 Intent，再结束当前进程）。 */
+    private void restartSelf() {
+        try {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            android.app.PendingIntent pending = android.app.PendingIntent.getActivity(
+                    this, 0, intent, android.app.PendingIntent.FLAG_CANCEL_CURRENT);
+            android.app.AlarmManager alarm = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (alarm != null) {
+                alarm.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 500, pending);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            finish();
+        } catch (Throwable ignored) {
+        }
+        android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     private void showLanguageDialog() {
         final String[] names = langNames();
         int checked = langIndex(configManager.getLang());
@@ -214,8 +259,8 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void onResult(int value) {
                 configManager.setLang(LANG_VALUES[value]);
-                // 切换语言后重建界面以立即应用新语言。
-                recreate();
+                // 切换语言后重启整个应用，保证所有界面立即使用新语言。
+                restartSelf();
             }
         });
     }
@@ -470,8 +515,8 @@ public class SettingsActivity extends BaseActivity {
             int[] result = configManager.importJson(payload);
             int appCount = result[0];
             toast(getString(R.string.import_done, appCount));
-            // 语言或全局项可能被修改，重建界面以立即生效并刷新显示。
-            recreate();
+            // 语言或全局项可能被修改，重启应用以立即生效。
+            restartSelf();
         } catch (IllegalArgumentException e) {
             toast(getString(R.string.import_failed));
         } catch (Throwable throwable) {

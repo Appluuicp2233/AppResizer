@@ -183,7 +183,7 @@ public class AppSettingsActivity extends BaseActivity {
         if (launch != null) {
             startActivity(launch);
         } else {
-            ToastUtils.show(this, R.string.open + " " + packageName, Toast.LENGTH_SHORT);
+            SnackUtils.show(findViewById(R.id.coordinator), getString(R.string.open) + " " + packageName);
         }
     }
 
@@ -234,7 +234,7 @@ public class AppSettingsActivity extends BaseActivity {
 
     private void saveAndApply() {
         if (!MainActivity.sEnvActive) {
-            ToastUtils.show(this, R.string.save_blocked, Toast.LENGTH_SHORT);
+            SnackUtils.show(findViewById(R.id.coordinator), R.string.save_blocked);
             return;
         }
         if (dpi <= 0 || dpi < ConfigManager.DPI_MIN || dpi > ConfigManager.DPI_MAX) {
@@ -278,14 +278,14 @@ public class AppSettingsActivity extends BaseActivity {
                 if (isFinishing()) {
                     return;
                 }
-                ToastUtils.show(AppSettingsActivity.this, R.string.save_done, Toast.LENGTH_SHORT);
+                SnackUtils.show(findViewById(R.id.coordinator), R.string.save_done);
             }
         }.execute();
     }
 
     private void doReset() {
         if (!MainActivity.sEnvActive) {
-            ToastUtils.show(this, R.string.reset_blocked, Toast.LENGTH_SHORT);
+            SnackUtils.show(findViewById(R.id.coordinator), R.string.reset_blocked);
             return;
         }
         DialogUtils.showProgressHorizontal(this, getString(R.string.progress_clearing_config));
@@ -315,7 +315,7 @@ public class AppSettingsActivity extends BaseActivity {
                     return;
                 }
                 loadValues();
-                ToastUtils.show(AppSettingsActivity.this, R.string.reset_done, Toast.LENGTH_SHORT);
+                SnackUtils.show(findViewById(R.id.coordinator), R.string.reset_done);
             }
         }.execute();
     }

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">画面密度調整ツール</string>
-    <string name="app_version">2.0.7</string>
+    <string name="app_version">2.0.8</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
-    <string name="app_update_date">2026 年 12 月 26 日</string>
+    <string name="app_update_date">2026 年 12 月 27 日</string>
     <string name="app_copyright">AllToolBox オープンソースプロジェクト (MIT License)</string>
 
     <string name="agree">同意</string>
@@ -21,7 +21,7 @@
     <string name="minus">-</string>
     <string name="plus">+</string>
 
-    <string name="agreement_body">画面密度調整ツールへようこそ。ご利用の前に、以下の条項をよくお読みください。\n\n一、オープンソースライセンス\n本アプリは MIT ライセンスに基づき公開される自由なオープンソースソフトウェアです。原本の著作権表示と本ライセンス表示をすべての複製に含めることを条件に、本ソフトウェアの複製の使用・複製・修正・結合・公開・配布・再ライセンスを自由に行えます。本ソフトウェアは「現状のまま」提供され、明示または黙示の保証を一切行いません。\n\n二、機能説明\n本アプリはシステムレベルで、個々のアプリに対して表示密度（DPI）と解像度を個別に設定します。設定は Xposed / EdXposed / LSPosed フレームワークのインジェクション機構によって反映され、選択した対象アプリにのみ作用し、システム全体の表示には影響せず、システム全体の密度も変更しません。\n\n三、利用条件\n1. Xposed / EdXposed / LSPosed フレームワークで本モジュールを有効にし、端末を再起動する必要があります。\n2. 一部の機能（設定ファイルの権限調整、対象アプリのプロセス終了、root インターフェースによる全アプリリスト取得）には root 権限が必要です。\n3. 法令や他人の権利を侵害する用途で本アプリを使用しないでください。本アプリの使用によって生じた一切の結果は利用者が責任を負います。\n\n四、プライバシーの約束\n本アプリはネットワーク権限を一切申請せず、個人情報を収集・アップロード・共有しません。すべての設定は端末内の SharedPreferences にのみ保存され、アンインストール後には設定も消去されます。\n\n五、フィードバックとサポート\n問題が発生した場合は、「について」ページの連絡先から開発者にご連絡ください。\n\n所属: AllToolBox\nライセンス: MIT License\n更新日: 2026 年 12 月 26 日</string>
+    <string name="agreement_body">画面密度調整ツールへようこそ。ご利用の前に、以下の条項をよくお読みください。\n\n一、オープンソースライセンス\n本アプリは MIT ライセンスに基づき公開される自由なオープンソースソフトウェアです。原本の著作権表示と本ライセンス表示をすべての複製に含めることを条件に、本ソフトウェアの複製の使用・複製・修正・結合・公開・配布・再ライセンスを自由に行えます。本ソフトウェアは「現状のまま」提供され、明示または黙示の保証を一切行いません。\n\n二、機能説明\n本アプリはシステムレベルで、個々のアプリに対して表示密度（DPI）と解像度を個別に設定します。設定は Xposed / EdXposed / LSPosed フレームワークのインジェクション機構によって反映され、選択した対象アプリにのみ作用し、システム全体の表示には影響せず、システム全体の密度も変更しません。\n\n三、利用条件\n1. Xposed / EdXposed / LSPosed フレームワークで本モジュールを有効にし、端末を再起動する必要があります。\n2. 一部の機能（設定ファイルの権限調整、対象アプリのプロセス終了、root インターフェースによる全アプリリスト取得）には root 権限が必要です。\n3. 法令や他人の権利を侵害する用途で本アプリを使用しないでください。本アプリの使用によって生じた一切の結果は利用者が責任を負います。\n\n四、プライバシーの約束\n本アプリはネットワーク権限を一切申請せず、個人情報を収集・アップロード・共有しません。すべての設定は端末内の SharedPreferences にのみ保存され、アンインストール後には設定も消去されます。\n\n五、フィードバックとサポート\n問題が発生した場合は、「について」ページの連絡先から開発者にご連絡ください。\n\n所属: AllToolBox\nライセンス: MIT License\n更新日: 2026 年 12 月 27 日</string>
 
     <string name="title_wizard">ガイド</string>
     <string name="title_settings">設定</string>
@@ -213,5 +213,9 @@
     <string name="framework_not_installed">Xposed / LSPosed マネージャーがインストールされていません</string>
     <string name="app_dpi_title">このアプリの表示密度を設定</string>
     <string name="app_dpi_desc">このアプリ自身の表示密度を調整します。既定値はシステムの DPI で、ウォッチなどの小型画面では 200 を推奨します。確定後、アプリは自動的に再起動します。</string>
-    <string name="env_banner">モジュールが有効ではありません。タップして有効化</string>
+    <string name="env_banner">モジュールが有効ではありません。タップして有効化。</string>
+    <string name="app_dpi_setting_title">このアプリの表示密度（DPI）</string>
+    <string name="app_dpi_setting_summary">このアプリ自身の表示密度を調整します。既定ではシステムの DPI に従います</string>
+    <string name="app_dpi_follow_system">システムに従う</string>
+    <string name="app_dpi_restart_tip">保存しました。まもなくアプリを再起動します</string>
 </resources>

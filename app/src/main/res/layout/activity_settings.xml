@@ -280,6 +280,42 @@
                     android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/settings_app_dpi"
+                style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_dpi_setting_title" />
+
+                    <TextView
+                        style="@style/SettingSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_dpi_setting_summary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settings_app_dpi_value"
+                    style="@style/SettingValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+            <LinearLayout
                 android:id="@+id/settings_export"
                 style="@style/SettingRow">
 

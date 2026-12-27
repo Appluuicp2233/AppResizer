@@ -332,7 +332,8 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         boolean showSystem = configManager.isShowSystem();
         if (showSystem != lastShowSystem) {
             lastShowSystem = showSystem;
-            loadApps(false);
+            // 设置里改了"显示系统应用"，返回主界面立即重新加载列表。
+            loadApps(true, true);
             return;
         }
         adapter.setShowStatus(configManager.isShowStatus());
@@ -540,7 +541,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     }
 
     private void showSnack(int message) {
-        ToastUtils.show(this, message, Toast.LENGTH_LONG);
+        SnackUtils.show(findViewById(R.id.coordinator), message);
     }
 
     private void exitApp() {

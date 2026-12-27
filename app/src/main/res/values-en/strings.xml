@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Density Adjuster</string>
-    <string name="app_version">2.0.7</string>
+    <string name="app_version">2.0.8</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
-    <string name="app_update_date">Dec 26, 2026</string>
+    <string name="app_update_date">Dec 27, 2026</string>
     <string name="app_copyright">AllToolBox Open Source Project (MIT License)</string>
 
     <string name="agree">Agree</string>
@@ -213,5 +213,9 @@
     <string name="framework_not_installed">Xposed / LSPosed manager is not installed</string>
     <string name="app_dpi_title">Set app display density</string>
     <string name="app_dpi_desc">Adjust the display density of this app itself. Defaults to the system DPI; 200 is recommended for watches. The app will restart after confirming.</string>
-    <string name="env_banner">Module not active, tap to activate</string>
+    <string name="env_banner">Module not active, tap to activate.</string>
+    <string name="app_dpi_setting_title">App display density (DPI)</string>
+    <string name="app_dpi_setting_summary">Adjust the display density of this app itself; follows system DPI by default</string>
+    <string name="app_dpi_follow_system">Follow system</string>
+    <string name="app_dpi_restart_tip">Saved, the app will restart shortly</string>
 </resources>
