@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Density Adjuster</string>
-    <string name="app_version">2.0.8</string>
+    <string name="app_version">2.0.9</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
     <string name="app_update_date">Dec 27, 2026</string>
@@ -218,4 +218,5 @@
     <string name="app_dpi_setting_summary">Adjust the display density of this app itself; follows system DPI by default</string>
     <string name="app_dpi_follow_system">Follow system</string>
     <string name="app_dpi_restart_tip">Saved, the app will restart shortly</string>
+    <string name="snack_close">Close</string>
 </resources>

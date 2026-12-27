@@ -8,7 +8,6 @@ import android.view.View;
  */
 public final class SnackUtils {
 
-    private static final String CLOSE = "✕";
 
     private SnackUtils() {
     }
@@ -29,7 +28,7 @@ public final class SnackUtils {
         }
         try {
             final Snackbar snackbar = Snackbar.make(coordinator, text, Snackbar.LENGTH_LONG);
-            snackbar.setAction(CLOSE, new View.OnClickListener() {
+            snackbar.setAction(coordinator.getContext().getString(R.string.snack_close), new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     try {
@@ -38,7 +37,6 @@ public final class SnackUtils {
                     }
                 }
             });
-            snackbar.setActionTextColor(0xFFFFFFFF);
             snackbar.show();
         } catch (Throwable ignored) {
         }

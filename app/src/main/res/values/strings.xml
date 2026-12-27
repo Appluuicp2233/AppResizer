@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">屏幕密度调节器</string>
-    <string name="app_version">2.0.8</string>
+    <string name="app_version">2.0.9</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
     <string name="app_update_date">2026 年 12 月 27 日</string>
@@ -216,4 +216,5 @@
     <string name="app_dpi_setting_summary">调整本应用自身界面的显示密度，默认跟随系统当前 DPI</string>
     <string name="app_dpi_follow_system">跟随系统</string>
     <string name="app_dpi_restart_tip">设置已保存，应用即将重启</string>
+    <string name="snack_close">关闭</string>
 </resources>

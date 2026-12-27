@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">画面密度調整ツール</string>
-    <string name="app_version">2.0.8</string>
+    <string name="app_version">2.0.9</string>
     <string name="app_owner">AllToolBox</string>
     <string name="app_author">Appluuicp2233</string>
     <string name="app_update_date">2026 年 12 月 27 日</string>
@@ -218,4 +218,5 @@
     <string name="app_dpi_setting_summary">このアプリ自身の表示密度を調整します。既定ではシステムの DPI に従います</string>
     <string name="app_dpi_follow_system">システムに従う</string>
     <string name="app_dpi_restart_tip">保存しました。まもなくアプリを再起動します</string>
+    <string name="snack_close">閉じる</string>
 </resources>
