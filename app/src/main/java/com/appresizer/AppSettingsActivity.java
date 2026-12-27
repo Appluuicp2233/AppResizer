@@ -15,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class AppSettingsActivity extends BaseActivity {
 
@@ -182,7 +183,7 @@ public class AppSettingsActivity extends BaseActivity {
         if (launch != null) {
             startActivity(launch);
         } else {
-            Snackbar.make(findViewById(R.id.coordinator), R.string.open + " " + packageName, Snackbar.LENGTH_SHORT).show();
+            ToastUtils.show(this, R.string.open + " " + packageName, Toast.LENGTH_SHORT);
         }
     }
 
@@ -233,7 +234,7 @@ public class AppSettingsActivity extends BaseActivity {
 
     private void saveAndApply() {
         if (!MainActivity.sEnvActive) {
-            Snackbar.make(findViewById(R.id.coordinator), R.string.save_blocked, Snackbar.LENGTH_SHORT).show();
+            ToastUtils.show(this, R.string.save_blocked, Toast.LENGTH_SHORT);
             return;
         }
         if (dpi <= 0 || dpi < ConfigManager.DPI_MIN || dpi > ConfigManager.DPI_MAX) {
@@ -277,14 +278,14 @@ public class AppSettingsActivity extends BaseActivity {
                 if (isFinishing()) {
                     return;
                 }
-                Snackbar.make(findViewById(R.id.coordinator), R.string.save_done, Snackbar.LENGTH_SHORT).show();
+                ToastUtils.show(AppSettingsActivity.this, R.string.save_done, Toast.LENGTH_SHORT);
             }
         }.execute();
     }
 
     private void doReset() {
         if (!MainActivity.sEnvActive) {
-            Snackbar.make(findViewById(R.id.coordinator), R.string.reset_blocked, Snackbar.LENGTH_SHORT).show();
+            ToastUtils.show(this, R.string.reset_blocked, Toast.LENGTH_SHORT);
             return;
         }
         DialogUtils.showProgressHorizontal(this, getString(R.string.progress_clearing_config));
@@ -314,7 +315,7 @@ public class AppSettingsActivity extends BaseActivity {
                     return;
                 }
                 loadValues();
-                Snackbar.make(findViewById(R.id.coordinator), R.string.reset_done, Snackbar.LENGTH_SHORT).show();
+                ToastUtils.show(AppSettingsActivity.this, R.string.reset_done, Toast.LENGTH_SHORT);
             }
         }.execute();
     }

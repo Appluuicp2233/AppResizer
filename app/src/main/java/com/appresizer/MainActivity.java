@@ -22,6 +22,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -99,8 +100,8 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
             @Override
             public void onRefresh() {
-                // 未激活时禁止刷新；真正重新获取列表时清空当前数据 -> 重新扫描 -> 回填。
-                if (!sEnvActive) {
+                // 未激活时：仅 root 列表模式禁止刷新，系统模式仍可正常刷新。
+                if (!sEnvActive && configManager.getListMode() == ConfigManager.LIST_MODE_ROOT) {
                     swipeRefresh.setRefreshing(false);
                     showSnack(R.string.refresh_blocked);
                     return;
@@ -109,12 +110,19 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
             }
         });
 
+        // 下拉刷新圆圈使用与"显示系统应用"对勾一致的浅蓝色。
+        try {
+            int refreshColor = android.support.v4.content.ContextCompat.getColor(this, R.color.accent);
+            swipeRefresh.setColorSchemeColors(refreshColor, refreshColor, refreshColor);
+        } catch (Throwable ignored) {
+        }
+
         banner.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                // 模块未激活的提示条不允许关闭。
+                // 模块未激活的提示条不允许关闭，点击前往 Xposed / LSPosed 管理器激活。
                 if (!sEnvActive) {
-                    showSnack(R.string.banner_cannot_close);
+                    openFrameworkManager();
                 }
             }
         });
@@ -213,6 +221,27 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         updateActiveState();
         loadApps(true);
         showSnack(R.string.preview_mode_on);
+    }
+
+    /** 打开 Xposed / LSPosed 管理器；没有安装则提示。 */
+    private void openFrameworkManager() {
+        String[] candidates = new String[]{
+                "org.lsposed.manager",
+                "de.robv.android.xposed.installer",
+                "com.solohsu.android.edxp.manager",
+                "org.meowcat.edxposed.manager"
+        };
+        for (int i = 0; i < candidates.length; i++) {
+            try {
+                Intent launch = getPackageManager().getLaunchIntentForPackage(candidates[i]);
+                if (launch != null) {
+                    startActivity(launch);
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        ToastUtils.show(this, R.string.framework_not_installed, Toast.LENGTH_LONG);
     }
 
     private void showEnvError(final int state) {
@@ -511,7 +540,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     }
 
     private void showSnack(int message) {
-        Snackbar.make(findViewById(R.id.coordinator), message, Snackbar.LENGTH_LONG).show();
+        ToastUtils.show(this, message, Toast.LENGTH_LONG);
     }
 
     private void exitApp() {
@@ -555,7 +584,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
             return true;
         }
         if (id == R.id.action_about) {
-            DialogUtils.showAbout(this);
+            startActivity(new Intent(this, AboutActivity.class));
             return true;
         }
         if (id == R.id.action_show_system) {
@@ -584,7 +613,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         } else if (id == R.id.nav_settings) {
             startActivity(new Intent(this, SettingsActivity.class));
         } else if (id == R.id.nav_about) {
-            DialogUtils.showAbout(this);
+            startActivity(new Intent(this, AboutActivity.class));
         }
         return true;
     }

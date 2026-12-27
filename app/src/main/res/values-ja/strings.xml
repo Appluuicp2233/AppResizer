@@ -59,7 +59,7 @@
     <string name="saving_apply">保存して反映しています</string>
     <string name="resetting">既定の設定に戻しています</string>
 
-    <string name="env_banner">モジュールが有効ではありません</string>
+    
     <string name="env_error_body">本アプリは正常に動作しない可能性があります。\n\n利用可能な実行環境が検出されないか、本モジュールがフレームワークでまだ有効にされていません。</string>
     <string name="env_error_root">root 権限が検出されません</string>
     <string name="env_error_xposed">Xposed フレームワークが検出されません</string>
@@ -209,4 +209,9 @@
     <string name="refresh_blocked">モジュールが有効ではないため、アプリ一覧を更新できません</string>
     <string name="save_blocked">モジュールが有効ではないため、設定を保存できません</string>
     <string name="reset_blocked">モジュールが有効ではないため、設定をリセットできません</string>
+    <string name="toast_close">閉じる</string>
+    <string name="framework_not_installed">Xposed / LSPosed マネージャーがインストールされていません</string>
+    <string name="app_dpi_title">このアプリの表示密度を設定</string>
+    <string name="app_dpi_desc">このアプリ自身の表示密度を調整します。既定値はシステムの DPI で、ウォッチなどの小型画面では 200 を推奨します。確定後、アプリは自動的に再起動します。</string>
+    <string name="env_banner">モジュールが有効ではありません。タップして有効化</string>
 </resources>

@@ -59,7 +59,7 @@
     <string name="saving_apply">Saving and applying</string>
     <string name="resetting">Restoring default configuration</string>
 
-    <string name="env_banner">Module not activated</string>
+    
     <string name="env_error_body">This app may not work properly.\n\nNo usable runtime environment was detected, or this module has not yet been enabled in the framework.</string>
     <string name="env_error_root">Root access not detected</string>
     <string name="env_error_xposed">Xposed framework not detected</string>
@@ -209,4 +209,9 @@
     <string name="refresh_blocked">Module not active, cannot refresh app list</string>
     <string name="save_blocked">Module not active, cannot save configuration</string>
     <string name="reset_blocked">Module not active, cannot reset configuration</string>
+    <string name="toast_close">Close</string>
+    <string name="framework_not_installed">Xposed / LSPosed manager is not installed</string>
+    <string name="app_dpi_title">Set app display density</string>
+    <string name="app_dpi_desc">Adjust the display density of this app itself. Defaults to the system DPI; 200 is recommended for watches. The app will restart after confirming.</string>
+    <string name="env_banner">Module not active, tap to activate</string>
 </resources>

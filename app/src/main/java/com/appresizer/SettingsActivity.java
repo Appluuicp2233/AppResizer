@@ -353,8 +353,7 @@ public class SettingsActivity extends BaseActivity {
             out.write(json.getBytes("UTF-8"));
             out.flush();
             out.close();
-            Toast.makeText(this, getString(R.string.export_saved_to, file.getAbsolutePath()),
-                    Toast.LENGTH_LONG).show();
+            ToastUtils.show(this, getString(R.string.export_saved_to, file.getAbsolutePath()), Toast.LENGTH_LONG);
         } catch (Throwable throwable) {
             toast(getString(R.string.export_failed));
         }
@@ -518,7 +517,7 @@ public class SettingsActivity extends BaseActivity {
 
     private void toast(String message) {
         try {
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            ToastUtils.show(this, message, Toast.LENGTH_LONG);
         } catch (Throwable ignored) {
         }
     }

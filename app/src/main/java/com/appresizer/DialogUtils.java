@@ -45,7 +45,7 @@ public final class DialogUtils {
         // 其主题也已声明 alertDialogTheme，直接用原 context 即可保持 200 DPI 且正常显示。
         try {
             Configuration configuration = new Configuration(context.getResources().getConfiguration());
-            if (configuration.densityDpi == BaseActivity.APP_DENSITY) {
+            if (BaseActivity.APP_DENSITY <= 0 || configuration.densityDpi == BaseActivity.APP_DENSITY) {
                 return context;
             }
             configuration.densityDpi = BaseActivity.APP_DENSITY;
@@ -287,7 +287,7 @@ public final class DialogUtils {
         dialog.show();
     }
 
-    private static String buildAboutText(Context context) {
+    public static String buildAboutText(Context context) {
         StringBuilder builder = new StringBuilder();
         builder.append(context.getString(R.string.about_version)).append("：").append(version(context));
         builder.append("\n").append(context.getString(R.string.about_author)).append("：").append(context.getString(R.string.app_author));
@@ -397,6 +397,43 @@ public final class DialogUtils {
             public void onClick(View v) {
                 int value = parseInt(input);
                 if (value < min || value > max) {
+                    error.setText(R.string.invalid_range);
+                    error.setVisibility(View.VISIBLE);
+                    return;
+                }
+                dialog.dismiss();
+                if (callback != null) {
+                    callback.onResult(value);
+                }
+            }
+        });
+    }
+
+    /**
+     * 应用自身界面密度设置弹窗：默认填入系统当前 DPI，手表推荐 200。
+     */
+    public static void showAppDpiDialog(Context context, int initial, final OnNumberResult callback) {
+        final Context ctx = wrap(context);
+        final View view = LayoutInflater.from(ctx).inflate(R.layout.dialog_app_dpi, null);
+        final EditText input = (EditText) view.findViewById(R.id.app_dpi_input);
+        final TextView error = (TextView) view.findViewById(R.id.app_dpi_error);
+        if (initial > 0) {
+            input.setText(String.valueOf(initial));
+            input.setSelection(input.getText().length());
+        }
+        final AlertDialog dialog = new AlertDialog.Builder(ctx)
+                .setCustomTitle(title(ctx, R.string.app_dpi_title))
+                .setView(view)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm, null)
+                .create();
+        applyFullscreen(ctx, dialog);
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int value = parseInt(input);
+                if (value < ConfigManager.DPI_MIN || value > ConfigManager.DPI_MAX) {
                     error.setText(R.string.invalid_range);
                     error.setVisibility(View.VISIBLE);
                     return;

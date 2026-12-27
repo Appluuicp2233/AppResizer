@@ -82,14 +82,14 @@ public class CrashActivity extends BaseActivity {
 
     private void toast(String message) {
         try {
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            ToastUtils.show(this, message, Toast.LENGTH_LONG);
         } catch (Throwable ignored) {
         }
     }
 
     private void toast(int res) {
         try {
-            Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+            ToastUtils.show(this, res, Toast.LENGTH_SHORT);
         } catch (Throwable ignored) {
         }
     }

@@ -11,6 +11,16 @@ public class AppResizerApp extends Application {
         // 否则进程会直接在启动阶段闪退（不经过 CrashHandler）。
         Context fixed = base;
         try {
+            int appDpi = ConfigManager.safeReadAppDpi(base);
+            if (appDpi <= 0) {
+                appDpi = base.getResources().getDisplayMetrics().densityDpi;
+            }
+            if (appDpi > 0) {
+                BaseActivity.APP_DENSITY = appDpi;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
             String lang = ConfigManager.safeReadLang(base);
             Context wrapped = LocaleUtils.wrap(base, lang);
             if (wrapped != null) {

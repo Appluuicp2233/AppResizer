@@ -43,7 +43,9 @@ public final class LocaleUtils {
             if (configuration.densityDpi <= 0) {
                 configuration.densityDpi = base.getResources().getDisplayMetrics().densityDpi;
             }
-            configuration.densityDpi = BaseActivity.APP_DENSITY;
+            if (BaseActivity.APP_DENSITY > 0) {
+                configuration.densityDpi = BaseActivity.APP_DENSITY;
+            }
             Locale locale = resolveLocale(lang);
             configuration.locale = locale;
             Locale.setDefault(locale);

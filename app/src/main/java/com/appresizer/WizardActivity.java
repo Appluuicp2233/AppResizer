@@ -62,6 +62,27 @@ public class WizardActivity extends BaseActivity {
         root.setVisibility(View.VISIBLE);
         pager.setAdapter(new WizardAdapter());
         tabs.setupWithViewPager(pager);
+        // 标签页：一屏最多显示 3 个，滑动时自动把当前标签居中显示（到第 3 个时欢迎被划出左边）。
+        tabs.setTabMode(TabLayout.MODE_SCROLLABLE);
+        tabs.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    android.view.ViewGroup strip = (android.view.ViewGroup) tabs.getChildAt(0);
+                    if (strip == null) {
+                        return;
+                    }
+                    int width = getResources().getDisplayMetrics().widthPixels / 3;
+                    for (int i = 0; i < strip.getChildCount(); i++) {
+                        View tab = strip.getChildAt(i);
+                        android.view.ViewGroup.LayoutParams lp = tab.getLayoutParams();
+                        lp.width = width;
+                        tab.setLayoutParams(lp);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     private void showAgreementDialog() {
@@ -82,10 +103,45 @@ public class WizardActivity extends BaseActivity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         configManager.setAgreed(true);
-                        // 弹窗消失，留在向导界面，不跳转。
+                        // 同意协议后：设置本应用自身的界面密度（默认填入系统当前 DPI，手表推荐 200），
+                        // 确定后写入配置并重启本应用使其生效。
+                        int systemDpi = 320;
+                        try {
+                            systemDpi = android.content.res.Resources.getSystem().getDisplayMetrics().densityDpi;
+                        } catch (Throwable ignored) {
+                        }
+                        int current = configManager.getAppDpi();
+                        int initial = current > 0 ? current : systemDpi;
+                        DialogUtils.showAppDpiDialog(WizardActivity.this, initial, new DialogUtils.OnNumberResult() {
+                            @Override
+                            public void onResult(int value) {
+                                configManager.setAppDpi(value);
+                                restartSelf();
+                            }
+                        });
                     }
                 })
                 .show();
+    }
+
+    /** 重启本应用（先排一个启动 Intent，再结束当前进程）。 */
+    private void restartSelf() {
+        try {
+            Intent intent = new Intent(this, WizardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            android.app.PendingIntent pending = android.app.PendingIntent.getActivity(
+                    this, 0, intent, android.app.PendingIntent.FLAG_CANCEL_CURRENT);
+            android.app.AlarmManager alarm = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (alarm != null) {
+                alarm.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 400, pending);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            finish();
+        } catch (Throwable ignored) {
+        }
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     @Override

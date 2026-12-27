@@ -58,7 +58,7 @@
     <string name="saving_apply">正在保存并生效</string>
     <string name="resetting">正在恢复默认配置</string>
 
-    <string name="env_banner">模块未激活</string>
+    
     <string name="env_error_body">本应用可能无法正常工作。\n\n当前未检测到可用的运行环境，或者本模块尚未在框架中被勾选启用。</string>
     <string name="env_error_root">未检测到 root 权限</string>
     <string name="env_error_xposed">未检测到 Xposed 框架</string>
@@ -207,4 +207,9 @@
     <string name="refresh_blocked">模块未激活，无法刷新应用列表</string>
     <string name="save_blocked">模块未激活，无法保存配置</string>
     <string name="reset_blocked">模块未激活，无法重置配置</string>
+    <string name="toast_close">关闭提示</string>
+    <string name="framework_not_installed">未安装 Xposed / LSPosed 管理器，无法前往激活</string>
+    <string name="app_dpi_title">设置本应用界面大小</string>
+    <string name="app_dpi_desc">用于调整本应用自身界面的显示密度。默认填入系统当前 DPI，手表等小屏设备推荐填写 200。确定后应用将自动重启。</string>
+    <string name="env_banner">模块未激活，点击前往激活</string>
 </resources>

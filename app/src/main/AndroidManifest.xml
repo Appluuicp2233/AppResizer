@@ -62,6 +62,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".CrashActivity"
             android:exported="false"
             android:taskAffinity="com.appresizer.crash" />

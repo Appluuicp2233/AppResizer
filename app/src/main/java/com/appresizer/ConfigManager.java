@@ -27,6 +27,7 @@ public class ConfigManager {
     public static final String KEY_FULLSCREEN_DIALOG = "fullscreen_dialog";
     public static final String KEY_LIST_MODE = "list_mode";
     public static final String KEY_LANG = "lang";
+    public static final String KEY_APP_DPI = "app_dpi";
 
     public static final int LIST_MODE_SYSTEM = 0;
     public static final int LIST_MODE_ROOT = 1;
@@ -117,6 +118,32 @@ public class ConfigManager {
             return LANG_SYSTEM;
         } catch (Throwable ignored) {
             return LANG_SYSTEM;
+        }
+    }
+
+    /**
+     * 本应用自身的界面密度（只影响本应用界面）。0 表示跟随系统当前 DPI。
+     */
+    public int getAppDpi() {
+        return prefs.getInt(KEY_APP_DPI, 0);
+    }
+
+    public void setAppDpi(int dpi) {
+        prefs.edit().putInt(KEY_APP_DPI, dpi).commit();
+        makeReadable();
+    }
+
+    /**
+     * 启动阶段安全读取本应用自身密度，不依赖 ConfigManager 单例。
+     */
+    public static int safeReadAppDpi(Context context) {
+        if (context == null) {
+            return 0;
+        }
+        try {
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt(KEY_APP_DPI, 0);
+        } catch (Throwable ignored) {
+            return 0;
         }
     }
 
